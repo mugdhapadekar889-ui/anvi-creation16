@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,6 +67,16 @@ box-shadow:0 2px 10px #ddd;
 width:100%;
 height:210px;
 object-fit:contain;
+}
+
+.stock-status{
+color:#24834a;
+font-weight:bold;
+}
+
+.out-stock{
+color:#c0392b;
+font-weight:bold;
 }
 
 button{
@@ -170,6 +180,21 @@ font-weight:bold;
 color:#743b4b;
 }
 
+/* Instagram and WhatsApp links */
+.contact-section{
+text-align:center;
+padding:15px;
+margin-top:25px;
+}
+
+.contact-section a{
+display:block;
+color:#542b35;
+text-decoration:underline;
+padding:10px;
+font-weight:bold;
+}
+
 </style>
 </head>
 
@@ -184,6 +209,7 @@ color:#743b4b;
 <a href="#home">Home</a>
 <a href="#products">Collections</a>
 <a href="#order">Place Order</a>
+<a href="#contact">Contact Us</a>
 </nav>
 
 <div class="container" id="home">
@@ -263,14 +289,29 @@ QR image not found. Check the image filename and folder.
 </p>
 
 <p>Scan this QR code using your mobile UPI app.</p>
-
 <p>Enter the exact order amount if it is not prefilled.</p>
-
 <p>After payment, please verify it in your UPI app.</p>
 
 </div>
+</div>
+
+<!-- Contact section -->
+<div class="contact-section" id="contact">
+
+<a href="https://www.instagram.com/anvi.creation16/"
+target="_blank"
+rel="noopener noreferrer">
+Instagram
+</a>
+
+<a href="https://wa.me/918097759366"
+target="_blank"
+rel="noopener noreferrer">
+WhatsApp
+</a>
 
 </div>
+
 </div>
 
 <footer>
@@ -285,35 +326,39 @@ const SHIPPING=100;
 
 const products=[
 
-{id:"ANV001",name:"Chakor Collection",price:499,image:"chakor collestion.jpeg"},
+{id:"ANV001",name:"Chakor Collection",price:499,image:"chakor collestion.jpeg",inStock:true},
 
-{id:"ANV002",name:"Invisible Necklace",price:199,image:"invisible necklase.jpeg"},
+{id:"ANV002",name:"Invisible Necklace",price:199,image:"invisible necklase.jpeg",inStock:true},
 
-{id:"ANV003",name:"Ashtapailu Necklace",price:699,image:"aastpilu necklase.jpeg"},
+{id:"ANV003",name:"Ashtapailu Necklace",price:699,image:"aastpilu necklase.jpeg",inStock:true},
 
-{id:"ANV004",name:"White Lotus Necklace",price:350,image:"white lutos necklase .jpeg"},
+{id:"ANV004",name:"White Lotus Necklace",price:350,image:"white lutos necklase .jpeg",inStock:true},
 
-{id:"ANV005",name:"Moti Set",price:699,image:"mothis set.jpeg"},
+{id:"ANV005",name:"Moti Set",price:699,image:"mothis set.jpeg",inStock:true},
 
-{id:"ANV006",name:"Short Mangalsutra",price:150,image:"short magalsutr.jpeg"},
+{id:"ANV006",name:"Short Mangalsutra",price:150,image:"short magalsutr.jpeg",inStock:true},
 
-{id:"ANV007",name:"Chandrakor Earcuffs",price:150,image:"chandrakor earcuff.jpeg"},
+{id:"ANV007",name:"Chandrakor Earcuffs",price:150,image:"chandrakor earcuff.jpeg",inStock:true},
 
-{id:"ANV008",name:"Baby Girl Pearl Set",price:899,image:"baby girl's pearl set.jpeg"},
+{id:"ANV008",name:"Baby Girl Pearl Set",price:899,image:"baby girl's pearl set.jpeg",inStock:true},
 
-{id:"ANV009",name:"Chandrakor Mangalsutra",price:299,image:"candrakor magalsutr.jpeg"},
+{id:"ANV009",name:"Chandrakor Mangalsutra",price:299,image:"candrakor magalsutr.jpeg",inStock:true},
 
-{id:"ANV010",name:"Lotus Necklace",price:299,image:"lotus necklaces .jpeg"},
+{id:"ANV010",name:"Lotus Necklace",price:299,image:"lotus necklaces .jpeg",inStock:true},
 
-{id:"ANV011",name:"Mangalsutra Collection",price:250,image:"magaksutr collection.jpeg"},
+{id:"ANV011",name:"Mangalsutra Collection",price:250,image:"magaksutr collection.jpeg",inStock:true},
 
-{id:"ANV012",name:"Pearl Lattice Haar",price:0,image:"pearl lattice haaar.jpeg"},
+{id:"ANV012",name:"Pearl Lattice Haar",price:649,image:"pearl lattice haaar.jpeg",inStock:true},
 
-{id:"ANV013",name:"Prajakta Set",price:450,image:"prajakta set .jpeg"},
+{id:"ANV013",name:"Prajakta Set",price:450,image:"prajakta set .jpeg",inStock:true},
 
-{id:"ANV014",name:"Pearls Mangalsutra",price:150,image:"pearls magalsurt.jpeg"},
+{id:"ANV014",name:"Pearls Mangalsutra",price:150,image:"pearls magalsurt.jpeg",inStock:true},
 
-{id:"ANV015",name:"Halawa Set",price:699,image:"makarsankratri halwache jewelry .jpeg"}
+{id:"ANV015",name:"Halawa Set",price:699,image:"makarsankratri halwache jewelry .jpeg",inStock:true},
+
+{id:"ANV016",name:"प्रेसलेट मंगळसूत्र",price:150,image:"90199.png",inStock:true},
+
+{id:"ANV017",name:"Pearls Chokar",price:550,image:"pearls chakor.jpeg",inStock:true}
 
 ];
 
@@ -349,10 +394,16 @@ price.textContent=p.price>0
 ?"₹"+p.price+(p.name.toLowerCase().includes("collection")?" each":"")
 :"Price to be added";
 
+const stock=document.createElement("p");
+stock.className=p.inStock?"stock-status":"out-stock";
+stock.textContent=p.inStock?"In Stock":"Out of Stock";
+
 const button=document.createElement("button");
 
-button.textContent=p.price>0?"Order Now":"Coming Soon";
-button.disabled=p.price<=0;
+button.textContent=!p.inStock?"Out of Stock":
+p.price>0?"Order Now":"Coming Soon";
+
+button.disabled=!p.inStock||p.price<=0;
 
 button.onclick=()=>{
 productSelect.value=p.id;
@@ -364,13 +415,15 @@ behavior:"smooth"
 });
 };
 
-card.append(img,title,article,price,button);
+card.append(img,title,article,price,stock,button);
 productList.appendChild(card);
 
 const option=document.createElement("option");
 option.value=p.id;
-option.textContent=p.id+" - "+p.name;
-option.disabled=p.price<=0;
+option.textContent=p.id+" - "+p.name+
+(!p.inStock?" (Out of Stock)":"");
+
+option.disabled=!p.inStock||p.price<=0;
 
 productSelect.appendChild(option);
 
@@ -416,10 +469,10 @@ const id=productSelect.value;
 const product=products.find(p=>p.id===id);
 const qty=Number(quantityInput.value);
 
-if(!product||product.price<=0||
+if(!product||!product.inStock||product.price<=0||
 !Number.isSafeInteger(qty)||qty<1){
 
-alert("Please select a valid product and quantity.");
+alert("Please select an available product and valid quantity.");
 return;
 
 }
@@ -501,9 +554,9 @@ alert("Enter your complete delivery address.");
 return;
 }
 
-if(!product||product.price<=0||
+if(!product||!product.inStock||product.price<=0||
 !Number.isSafeInteger(qty)||qty<1){
-alert("Select a valid product and quantity.");
+alert("This product is unavailable. Please select another product.");
 return;
 }
 
@@ -622,3 +675,4 @@ behavior:"smooth"
 
 </body>
 </html>
+```
