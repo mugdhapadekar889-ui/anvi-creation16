@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,14 +16,49 @@ background:#fff8f5;
 color:#402c2c;
 }
 
+/* HEADER WITH LOGO */
+
 header{
 background:#6d303e;
 color:white;
 text-align:center;
-padding:25px 10px;
+padding:20px 10px;
 }
 
-header h1{margin:0;letter-spacing:2px}
+.header-brand{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:15px;
+}
+
+.header-brand img{
+width:75px;
+height:75px;
+object-fit:contain;
+border-radius:50%;
+}
+
+.header-brand h1{
+margin:0;
+letter-spacing:2px;
+font-size:28px;
+}
+
+header p{
+margin:10px 0 0;
+}
+
+@media(max-width:480px){
+.header-brand img{
+width:55px;
+height:55px;
+}
+
+.header-brand h1{
+font-size:19px;
+}
+}
 
 nav{
 background:#f2d9d7;
@@ -180,7 +215,8 @@ font-weight:bold;
 color:#743b4b;
 }
 
-/* Instagram and WhatsApp links */
+/* INSTAGRAM AND WHATSAPP */
+
 .contact-section{
 text-align:center;
 padding:15px;
@@ -200,10 +236,23 @@ font-weight:bold;
 
 <body>
 
+<!-- HEADER -->
+
 <header>
+
+<div class="header-brand">
+
+<img src="anvi logo.jpeg" alt="ANVI Creation Logo">
+
 <h1>ANVI.CREATION16</h1>
+
+</div>
+
 <p>Beautiful Handmade Jewellery</p>
+
 </header>
+
+<!-- NAVIGATION -->
 
 <nav>
 <a href="#home">Home</a>
@@ -223,6 +272,8 @@ Discover beautiful jewellery made with love.
 <h2 id="products">Our Jewellery Collection</h2>
 
 <div class="products" id="productList"></div>
+
+<!-- ORDER SECTION -->
 
 <div class="panel" id="order">
 
@@ -270,6 +321,8 @@ Pay with UPI
 
 <p id="status"></p>
 
+<!-- PAYMENT SECTION -->
+
 <div id="paymentPanel">
 
 <h3>Pay using Google Pay / UPI</h3>
@@ -295,7 +348,8 @@ QR image not found. Check the image filename and folder.
 </div>
 </div>
 
-<!-- Contact section -->
+<!-- CONTACT SECTION -->
+
 <div class="contact-section" id="contact">
 
 <a href="https://www.instagram.com/anvi.creation16/"
@@ -672,7 +726,5 @@ behavior:"smooth"
 }
 
 </script>
-
 </body>
 </html>
-```
