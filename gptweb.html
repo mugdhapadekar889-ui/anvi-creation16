@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ANVI.CREATION16 | Jewellery Store</title>
+
+<style>
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff8f5;
+ color:#402c2c;
+}
+
+header {
+ background:#6d303e;
+ color:white;
+ text-align:center;
+ padding:25px 10px;
+}
+
+header h1 {
+ margin:0;
+ letter-spacing:2px;
+}
+
+nav {
+ background:#f2d9d7;
+ text-align:center;
+ padding:12px;
+}
+
+nav a {
+ color:#542b35;
+ text-decoration:none;
+ margin:12px;
+ font-weight:bold;
+}
+
+.container {
+ max-width:1100px;
+ margin:auto;
+ padding:20px;
+}
+
+h2 {
+ text-align:center;
+ color:#743b4b;
+}
+
+.products {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
+}
+
+.product {
+ background:white;
+ padding:15px;
+ border-radius:12px;
+ text-align:center;
+ box-shadow:0 2px 10px #ddd;
+}
+
+.product img {
+ width:100%;
+ height:210px;
+ object-fit:contain;
+}
+
+button {
+ background:#783d4b;
+ color:white;
+ border:0;
+ padding:11px 18px;
+ border-radius:6px;
+ cursor:pointer;
+}
+
+button:disabled {
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.mainbtn {
+ margin:5px 3px;
+}
+
+input,textarea,select {
+ width:100%;
+ padding:12px;
+ margin:7px 0 14px;
+ border:1px solid #c9aaaa;
+ border-radius:6px;
+}
+
+.panel {
+ background:white;
+ padding:20px;
+ margin-top:25px;
+ border-radius:12px;
+ box-shadow:0 2px 10px #ddd;
+}
+
+.bill {
+ background:#fff1ed;
+ padding:15px;
+ margin-top:15px;
+ border:1px dashed #874d59;
+}
+
+.quantity-box {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:15px;
+}
+
+.quantity-box button {
+ width:45px;
+ height:42px;
+ font-size:20px;
+ padding:5px;
+}
+
+.quantity-box input {
+ text-align:center;
+ margin:0;
+ width:100px;
+}
+
+.error {
+ color:#b00020;
+ font-size:13px;
+ margin-top:-8px;
+ margin-bottom:10px;
+}
+
+footer {
+ background:#6d303e;
+ color:white;
+ text-align:center;
+ padding:20px;
+ margin-top:30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>ANVI.CREATION16</h1>
+<p>Beautiful Handmade Jewellery</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#products">Collections</a>
+<a href="#order">Place Order</a>
+</nav>
+
+<div class="container" id="home">
+
+<h2>Welcome to ANVI.CREATION16</h2>
+
+<p style="text-align:center">
+Discover beautiful jewellery made with love.
+</p>
+
+<h2 id="products">Our Jewellery Collection</h2>
+
+<div class="products" id="productList"></div>
+
+<div class="panel" id="order">
+
+<h2>Place Your Order</h2>
+
+<label>Customer Name *</label>
+<input id="customerName"
+placeholder="Enter your full name"
+autocomplete="name">
+
+<label>Mobile Number *</label>
+<input id="mobile"
+type="tel"
+maxlength="10"
+inputmode="numeric"
+placeholder="10-digit mobile number"
+autocomplete="tel">
+
+<label>Delivery Address *</label>
+<textarea id="address"
+rows="4"
+placeholder="House number, street, area, city, state and PIN code"
+autocomplete="street-address"></textarea>
+
+<label>Select Product *</label>
+<select id="productSelect">
+<option value="">Select a product</option>
+</select>
+
+<label>Quantity *</label>
+
+<div class="quantity-box">
+
+<button type="button" onclick="changeQty(-1)">−</button>
+
+<input id="quantity"
+type="number"
+min="1"
+step="1"
+value="1">
+
+<button type="button" onclick="changeQty(1)">+</button>
+
+</div>
+
+<button class="mainbtn" onclick="calculateBill()">
+Calculate Bill
+</button>
+
+<div id="bill" class="bill" style="display:none"></div>
+
+<button class="mainbtn"
+id="placeOrder"
+onclick="submitOrder()"
+style="display:none">
+
+Confirm Order & Save
+
+</button>
+
+<button class="mainbtn"
+id="payButton"
+onclick="payNow()"
+style="display:none">
+
+Pay with UPI
+
+</button>
+
+<p id="status"></p>
+
+</div>
+</div>
+
+<footer>
+
+<h3>ANVI.CREATION16</h3>
+
+<p>Thank you for shopping with us!</p>
+
+<p>Delivery expected within 1–2 weeks.</p>
+
+</footer>
+
+<script>
+
+// ==================================
+// GOOGLE APPS SCRIPT WEB APP URL
+// ==================================
+
+const SCRIPT_URL =
+"PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+const SHIPPING = 100;
+
+// ==================================
+// PRODUCT DETAILS
+// ==================================
+
+const products = [
+
+{
+id:"ANV001",
+name:"Chakor Collection",
+price:499,
+image:"chakor collestion.jpeg"
+},
+
+{
+id:"ANV002",
+name:"Invisible Necklace",
+price:199,
+image:"invisible necklase.jpeg"
+},
+
+{
+id:"ANV003",
+name:"Ashtapailu Necklace",
+price:699,
+image:"aastpilu necklase.jpeg"
+},
+
+{
+id:"ANV004",
+name:"White Lotus Necklace",
+price:350,
+image:"white lutos necklase .jpeg"
+},
+
+{
+id:"ANV005",
+name:"Moti Set",
+price:699,
+image:"mothis set.jpeg"
+},
+
+{
+id:"ANV006",
+name:"Short Mangalsutra",
+price:150,
+image:"short magalsutr.jpeg"
+},
+
+{
+id:"ANV007",
+name:"Chandrakor Earcuffs",
+price:150,
+image:"chandrakor earcuff.jpeg"
+},
+
+{
+id:"ANV008",
+name:"Baby Girl Pearl Set",
+price:899,
+image:"baby girl's pearl set.jpeg"
+},
+
+{
+id:"ANV009",
+name:"Chandrakor Mangalsutra",
+price:299,
+image:"candrakor magalsutr.jpeg"
+},
+
+{
+id:"ANV010",
+name:"Lotus Necklace",
+price:299,
+image:"lotus necklaces .jpeg"
+},
+
+{
+id:"ANV011",
+name:"Mangalsutra Collection",
+price:250,
+image:"magaksutr collection.jpeg"
+},
+
+{
+id:"ANV012",
+name:"Pearl Lattice Haar",
+price:0,
+image:"pearl lattice haaar.jpeg"
+},
+
+{
+id:"ANV013",
+name:"Prajakta Set",
+price:450,
+image:"prajakta set .jpeg"
+},
+
+{
+id:"ANV014",
+name:"Pearls Mangalsutra",
+price:150,
+image:"pearls magalsurt.jpeg"
+},
+
+{
+id:"ANV015",
+name:"Halawa Set",
+price:699,
+image:"makarsankratri halwache jewelry .jpeg"
+}
+
+];
+
+let lastOrder = null;
+
+// ==================================
+// DISPLAY PRODUCTS
+// ==================================
+
+const productList =
+document.getElementById("productList");
+
+const productSelect =
+document.getElementById("productSelect");
+
+const quantityInput =
+document.getElementById("quantity");
+
+products.forEach(p => {
+
+const card = document.createElement("div");
+
+card.className = "product";
+
+const img = document.createElement("img");
+
+img.src = p.image;
+img.alt = p.name;
+
+img.onerror = function() {
+this.alt = p.name + " image unavailable";
+};
+
+const title = document.createElement("h3");
+
+title.textContent = p.name;
+
+const article = document.createElement("p");
+
+article.textContent = "Article No: " + p.id;
+
+const price = document.createElement("p");
+
+if (p.name.toLowerCase().includes("collection")) {
+
+price.textContent = "₹" + p.price + " each";
+
+} else {
+
+price.textContent = p.price > 0
+? "₹" + p.price
+: "Price to be added";
+
+}
+
+const button = document.createElement("button");
+
+button.textContent =
+p.price > 0 ? "Order Now" : "Coming Soon";
+
+button.disabled = p.price <= 0;
+
+button.onclick = () => {
+
+productSelect.value = p.id;
+
+quantityInput.value = 1;
+
+resetBill();
+
+document.getElementById("order").scrollIntoView({
+behavior:"smooth"
+});
+
+};
+
+card.append(img,title,article,price,button);
+
+productList.appendChild(card);
+
+const option = document.createElement("option");
+
+option.value = p.id;
+
+option.textContent = p.id + " - " + p.name;
+
+option.disabled = p.price <= 0;
+
+productSelect.appendChild(option);
+
+});
+
+// ==================================
+// RESET BILL WHEN DETAILS CHANGE
+// ==================================
+
+function resetBill() {
+
+lastOrder = null;
+
+document.getElementById("bill").style.display = "none";
+
+document.getElementById("placeOrder").style.display = "none";
+
+document.getElementById("payButton").style.display = "none";
+
+document.getElementById("status").textContent = "";
+
+document.getElementById("placeOrder").disabled = false;
+
+}
+
+// ==================================
+// QUANTITY
+// ==================================
+
+function changeQty(amount) {
+
+let qty = Number(quantityInput.value);
+
+if (!Number.isSafeInteger(qty) || qty < 1) {
+qty = 1;
+}
+
+qty += amount;
+
+if (qty < 1) {
+qty = 1;
+}
+
+quantityInput.value = qty;
+
+resetBill();
+
+}
+
+quantityInput.addEventListener("input",resetBill);
+
+productSelect.addEventListener("change",resetBill);
+
+// ==================================
+// CALCULATE BILL
+// ==================================
+
+function calculateBill() {
+
+const id = productSelect.value;
+
+const product = products.find(p => p.id === id);
+
+const qty = Number(quantityInput.value);
+
+if (!product || product.price <= 0 ||
+!Number.isSafeInteger(qty) || qty < 1) {
+
+alert("Please select a valid product and quantity.");
+
+return;
+
+}
+
+const subtotal = product.price * qty;
+
+const total = subtotal + SHIPPING;
+
+if (!Number.isSafeInteger(total)) {
+
+alert("Quantity is too large.");
+
+return;
+
+}
+
+lastOrder = {
+
+article:id,
+
+product:product.name,
+
+price:product.price,
+
+quantity:qty,
+
+subtotal:subtotal,
+
+shipping:SHIPPING,
+
+total:total
+
+};
+
+document.getElementById("bill").style.display = "block";
+
+document.getElementById("bill").innerHTML = `
+
+<h3>Your Order Bill</h3>
+
+<p>Article No: ${id}</p>
+
+<p>Product: ${product.name}</p>
+
+<p>Price: ₹${product.price}
+${product.name.toLowerCase().includes("collection") ? " each" : ""}</p>
+
+<p>Quantity: ${qty}</p>
+
+<p>Product Amount: ₹${subtotal}</p>
+
+<p>Shipping: ₹${SHIPPING}</p>
+
+<hr>
+
+<h3>Total: ₹${total}</h3>
+
+<p>Payment Status: Pending</p>
+
+<p>Delivery: Expected within 1–2 weeks</p>
+
+`;
+
+document.getElementById("placeOrder").style.display = "inline-block";
+
+document.getElementById("placeOrder").disabled = false;
+
+document.getElementById("payButton").style.display = "none";
+
+}
+
+// ==================================
+// VALIDATE AND SUBMIT ORDER
+// ==================================
+
+async function submitOrder() {
+
+const name =
+document.getElementById("customerName").value.trim();
+
+const mobile =
+document.getElementById("mobile").value.trim();
+
+const address =
+document.getElementById("address").value.trim();
+
+const productId = productSelect.value;
+
+const product = products.find(p => p.id === productId);
+
+const qty = Number(quantityInput.value);
+
+// ALL DETAILS REQUIRED
+
+if (!name || !mobile || !address) {
+
+alert("Please fill in ALL customer details before confirming your order.");
+
+return;
+
+}
+
+// NAME VALIDATION
+
+if (name.length < 2 || !/^[A-Za-z\s.'-]+$/.test(name)) {
+
+alert("Please enter a valid customer name.");
+
+return;
+
+}
+
+// MOBILE VALIDATION
+
+if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+
+alert("Please enter a valid 10-digit Indian mobile number.");
+
+return;
+
+}
+
+// ADDRESS VALIDATION
+
+if (address.length < 15) {
+
+alert("Please enter your complete delivery address, including area, city and PIN code.");
+
+return;
+
+}
+
+// PRODUCT VALIDATION
+
+if (!product || product.price <= 0) {
+
+alert("Please select a valid product.");
+
+return;
+
+}
+
+// QUANTITY VALIDATION
+
+if (!Number.isSafeInteger(qty) || qty < 1) {
+
+alert("Please enter a valid quantity.");
+
+return;
+
+}
+
+// BILL VALIDATION
+
+if (!lastOrder ||
+lastOrder.article !== productId ||
+lastOrder.quantity !== qty ||
+lastOrder.price !== product.price) {
+
+alert("Please calculate your bill again before confirming your order.");
+
+return;
+
+}
+
+// GOOGLE SHEETS URL CHECK
+
+if (SCRIPT_URL.includes("PASTE_YOUR")) {
+
+alert("Google Sheets URL is missing. Please configure it first.");
+
+return;
+
+}
+
+// ORDER DATA
+
+const order = {
+
+...lastOrder,
+
+customerName:name,
+
+mobile:mobile,
+
+address:address,
+
+paymentStatus:"Payment Pending"
+
+};
+
+const button =
+document.getElementById("placeOrder");
+
+button.disabled = true;
+
+document.getElementById("status").textContent =
+"Submitting order...";
+
+try {
+
+await fetch(SCRIPT_URL, {
+
+method:"POST",
+
+mode:"no-cors",
+
+headers:{
+"Content-Type":"text/plain;charset=utf-8"
+},
+
+body:JSON.stringify(order)
+
+});
+
+// NO-CORS DOES NOT CONFIRM SHEET SAVING
+
+lastOrder.customerName = name;
+
+lastOrder.mobile = mobile;
+
+lastOrder.address = address;
+
+document.getElementById("status").textContent =
+"Order request sent. Please verify that it appears in your Orders Google Sheet.";
+
+document.getElementById("payButton").style.display =
+"inline-block";
+
+} catch(error) {
+
+document.getElementById("status").textContent =
+"Submission failed. Please try again.";
+
+button.disabled = false;
+
+}
+
+}
+
+// ==================================
+// UPI PAYMENT
+// ==================================
+
+function payNow() {
+
+if (!lastOrder) {
+
+alert("Please submit your order first.");
+
+return;
+
+}
+
+const upiID = "poojajabare1106@okaxis";
+
+const payee = "Pooja Jabare";
+
+const url =
+"upi://pay?pa=" +
+encodeURIComponent(upiID) +
+"&pn=" +
+encodeURIComponent(payee) +
+"&am=" +
+lastOrder.total +
+"&cu=INR" +
+"&tn=" +
+encodeURIComponent("ANVI Order " + lastOrder.article);
+
+window.location.href = url;
+
+}
+
+</script>
+
+</body>
+</html>
